@@ -1,46 +1,33 @@
 plugins {
-    alias(libs.plugins.jcommon)
-    alias(libs.plugins.paperweight.userdev)
+    alias(libs.plugins.paperNms)
 }
 
 group = "net.okocraft.foliaregionvisualizer"
-version = "1.0"
-
-val mcVersion = libs.versions.folia.get().replaceAfter(".build", "").removeSuffix(".build")
-val fullVersion = "${version}-mc${mcVersion}"
+// The version of the jar and of plugin.yml carries the Minecraft version it is built for.
+version = "1.0-mc${libs.versions.folia.get().replaceAfter(".build", "").removeSuffix(".build")}"
 
 repositories {
-    maven {
-        url = uri("https://repo.bluecolored.de/releases")
-    }
+    mavenCentral()
+    maven("https://repo.bluecolored.de/releases")
 }
 
-jcommon {
-    javaVersion = JavaVersion.VERSION_25
+paperPlugin {
+    paper(libs.folia.api)
+    jarName = "FoliaRegionVisualizer-${project.version}"
+}
 
-    setupJUnit(libs.junit.bom)
-    setupMockito(libs.mockito)
+paperNms {
+    folia(libs.versions.folia)
+}
 
-    commonDependencies {
-        compileOnly(libs.bluemap.api)
-
-        testImplementation(libs.junit.jupiter)
-        testImplementation(libs.bluemap.api)
-    }
+tests {
+    junit(libs.junit.bom)
+    mockito(libs.mockito)
 }
 
 dependencies {
-    paperweight.foliaDevBundle(libs.versions.folia.get())
-}
+    compileOnly(libs.bluemap.api)
 
-tasks {
-    jar {
-        archiveFileName = "FoliaRegionVisualizer-${fullVersion}.jar"
-    }
-
-    processResources {
-        filesMatching(listOf("plugin.yml")) {
-            expand("projectVersion" to fullVersion)
-        }
-    }
+    testImplementation(libs.junit.jupiter)
+    testImplementation(libs.bluemap.api)
 }
